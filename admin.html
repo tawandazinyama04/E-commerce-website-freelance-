@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Panel — Ms_ThoXie</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <!-- ✅ NO global supabase CDN script here — supabaseClient.js imports it as an ESM module -->
+    <style>
+      :root {
+        --black: #0a0a0a; --dark: #111111; --card-bg: #161616;
+        --green: #4caf1a; --green-hover: #5fd420; --gold: #c9a84c;
+        --white: #f5f5f5; --muted: #aaaaaa; --border: rgba(255,255,255,0.08);
+        --red: #ff5757; --blue: #4a9eff;
+      }
+      * { margin:0; padding:0; box-sizing:border-box; }
+      body { font-family:'Outfit',sans-serif; background:var(--black); color:var(--white); min-height:100vh; }
+
+      /* HEADER */
+      #header { position:sticky; top:0; z-index:200; display:flex; align-items:center; justify-content:space-between; padding:0 32px; height:66px; background:rgba(10,10,10,0.97); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); }
+      .logo-text { font-family:'Playfair Display',serif; font-size:1.2rem; font-weight:700; color:var(--white); text-decoration:none; display:flex; align-items:center; gap:8px; }
+      .admin-badge { background:rgba(201,168,76,0.15); border:1px solid rgba(201,168,76,0.35); border-radius:6px; padding:3px 10px; font-size:0.7rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold); }
+      .header-right { display:flex; align-items:center; gap:12px; }
+      .btn-sm { padding:7px 14px; border-radius:8px; font-family:'Outfit',sans-serif; font-size:0.83rem; font-weight:600; cursor:pointer; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:var(--muted); transition:all 0.2s; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+      .btn-sm:hover { background:rgba(255,255,255,0.1); color:var(--white); }
+      .btn-sm.danger { border-color:rgba(255,87,87,0.3); color:var(--red); }
+      .btn-sm.danger:hover { background:rgba(255,87,87,0.08); }
+
+      /* LAYOUT */
+      #admin-wrap { display:grid; grid-template-columns:220px 1fr; min-height:calc(100vh - 66px); }
+
+      /* SIDEBAR */
+      .sidebar { background:var(--dark); border-right:1px solid var(--border); padding:20px 0; }
+      .sidebar-section { padding:6px 16px; font-size:0.68rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#555; margin-top:16px; margin-bottom:4px; }
+      .sidebar-section:first-child { margin-top:0; }
+      .sidebar-link { display:flex; align-items:center; gap:10px; padding:10px 20px; color:var(--muted); font-size:0.88rem; font-weight:500; cursor:pointer; transition:all 0.2s; border:none; background:none; width:100%; text-align:left; font-family:'Outfit',sans-serif; border-left:3px solid transparent; }
+      .sidebar-link:hover { color:var(--white); background:rgba(255,255,255,0.04); }
+      .sidebar-link.active { color:var(--green); background:rgba(76,175,26,0.07); border-left-color:var(--green); }
+      .sidebar-link .icon { font-size:1rem; width:20px; text-align:center; }
+
+      /* MAIN CONTENT */
+      .admin-main { padding:28px 32px; overflow-y:auto; }
+
+      /* TABS */
+      .tab-panel { display:none; }
+      .tab-panel.active { display:block; }
+
+      /* STATS ROW */
+      .stats-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:16px; margin-bottom:28px; }
+      .stat-card { background:var(--card-bg); border:1px solid var(--border); border-radius:14px; padding:18px 20px; }
+      .stat-label { font-size:0.72rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+      .stat-value { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:900; color:var(--white); }
+      .stat-sub { font-size:0.75rem; color:var(--muted); margin-top:4px; }
+      .stat-card.green .stat-value { color:var(--green); }
+      .stat-card.gold .stat-value { color:var(--gold); }
+      .stat-card.blue .stat-value { color:var(--blue); }
+      .stat-card.red .stat-value { color:var(--red); }
+
+      /* SECTION HEADER */
+      .section-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; flex-wrap:wrap; gap:12px; }
+      .section-head h2 { font-family:'Playfair Display',serif; font-size:1.15rem; font-weight:700; color:var(--white); }
+      .section-head-right { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+
+      /* TABLE */
+      .admin-table-wrap { background:var(--card-bg); border:1px solid var(--border); border-radius:16px; overflow:hidden; margin-bottom:24px; }
+      .admin-table { width:100%; border-collapse:collapse; }
+      .admin-table th { padding:12px 16px; text-align:left; font-size:0.7rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); background:rgba(255,255,255,0.02); border-bottom:1px solid var(--border); white-space:nowrap; }
+      .admin-table td { padding:12px 16px; font-size:0.85rem; color:var(--white); border-bottom:1px solid rgba(255,255,255,0.04); vertical-align:middle; }
+      .admin-table tr:last-child td { border-bottom:none; }
+      .admin-table tr:hover td { background:rgba(255,255,255,0.02); }
+
+      /* STATUS BADGES */
+      .badge { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:100px; font-size:0.72rem; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; }
+      .badge.pending { background:rgba(201,168,76,0.12); border:1px solid rgba(201,168,76,0.3); color:var(--gold); }
+      .badge.confirmed { background:rgba(76,175,26,0.12); border:1px solid rgba(76,175,26,0.3); color:var(--green); }
+      .badge.shipped { background:rgba(74,158,255,0.12); border:1px solid rgba(74,158,255,0.3); color:var(--blue); }
+      .badge.delivered { background:rgba(76,175,26,0.2); border:1px solid rgba(76,175,26,0.5); color:#8fe063; }
+      .badge.cancelled { background:rgba(255,87,87,0.1); border:1px solid rgba(255,87,87,0.25); color:var(--red); }
+      .badge.admin { background:rgba(201,168,76,0.12); border:1px solid rgba(201,168,76,0.35); color:var(--gold); }
+      .badge.owner { background:rgba(76,175,26,0.15); border:1px solid rgba(76,175,26,0.4); color:var(--green); }
+      .badge.user { background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); color:var(--muted); }
+
+      /* ACTION BUTTONS */
+      .action-btn { padding:5px 12px; border-radius:7px; font-family:'Outfit',sans-serif; font-size:0.76rem; font-weight:600; cursor:pointer; border:1px solid var(--border); background:rgba(255,255,255,0.05); color:var(--muted); transition:all 0.2s; }
+      .action-btn:hover { background:rgba(255,255,255,0.09); color:var(--white); }
+      .action-btn.green { border-color:rgba(76,175,26,0.3); color:var(--green); }
+      .action-btn.green:hover { background:rgba(76,175,26,0.1); }
+      .action-btn.red { border-color:rgba(255,87,87,0.3); color:var(--red); }
+      .action-btn.red:hover { background:rgba(255,87,87,0.08); }
+      .action-btn.blue { border-color:rgba(74,158,255,0.3); color:var(--blue); }
+      .action-btn.blue:hover { background:rgba(74,158,255,0.08); }
+
+      /* FILTER BAR */
+      .filter-bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+      .filter-select, .filter-input { background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:var(--white); font-family:'Outfit',sans-serif; font-size:0.83rem; outline:none; transition:border-color 0.2s; }
+      .filter-input { min-width:200px; }
+      .filter-input::placeholder { color:#555; }
+      .filter-select:focus, .filter-input:focus { border-color:rgba(76,175,26,0.4); }
+      .filter-select option { background:#1a1a1a; }
+
+      /* LOADING */
+      .loading-row { text-align:center; padding:40px; color:var(--muted); font-size:0.88rem; }
+      .spinner { display:inline-block; width:20px; height:20px; border:2px solid rgba(255,255,255,0.1); border-top-color:var(--green); border-radius:50%; animation:spin 0.7s linear infinite; margin-right:8px; vertical-align:middle; }
+      @keyframes spin { to { transform:rotate(360deg); } }
+
+      /* MODAL */
+      .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); backdrop-filter:blur(6px); z-index:800; align-items:center; justify-content:center; padding:20px; }
+      .modal-overlay.open { display:flex; }
+      .modal { background:var(--card-bg); border:1px solid var(--border); border-radius:20px; width:100%; max-width:540px; max-height:85vh; overflow-y:auto; box-shadow:0 32px 80px rgba(0,0,0,0.8); animation:modalIn 0.25s ease; }
+      @keyframes modalIn { from{transform:scale(0.94)translateY(12px);opacity:0} to{transform:none;opacity:1} }
+      .modal-head { display:flex; align-items:center; justify-content:space-between; padding:20px 24px; border-bottom:1px solid var(--border); }
+      .modal-head h3 { font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:700; color:var(--white); }
+      .modal-close { width:30px; height:30px; border-radius:7px; background:rgba(255,255,255,0.06); border:none; color:var(--muted); font-size:0.9rem; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.2s; }
+      .modal-close:hover { background:rgba(255,87,87,0.1); color:var(--red); }
+      .modal-body { padding:24px; }
+      .modal-field { margin-bottom:16px; }
+      .modal-field label { display:block; font-size:0.72rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); margin-bottom:7px; }
+      .modal-input, .modal-select, .modal-textarea { width:100%; background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:9px; padding:10px 13px; color:var(--white); font-family:'Outfit',sans-serif; font-size:0.88rem; outline:none; transition:border-color 0.2s; }
+      .modal-input:focus, .modal-select:focus, .modal-textarea:focus { border-color:rgba(76,175,26,0.5); }
+      .modal-textarea { resize:vertical; min-height:80px; }
+      .modal-select option { background:#1a1a1a; }
+      .modal-foot { padding:16px 24px; border-top:1px solid var(--border); display:flex; gap:10px; justify-content:flex-end; }
+      .btn-primary { padding:10px 22px; border-radius:9px; background:var(--green); color:#fff; font-family:'Outfit',sans-serif; font-size:0.88rem; font-weight:700; border:none; cursor:pointer; transition:all 0.2s; }
+      .btn-primary:hover { background:var(--green-hover); }
+      .btn-cancel { padding:10px 22px; border-radius:9px; background:rgba(255,255,255,0.06); color:var(--muted); font-family:'Outfit',sans-serif; font-size:0.88rem; font-weight:600; border:1px solid var(--border); cursor:pointer; transition:all 0.2s; }
+      .btn-cancel:hover { background:rgba(255,255,255,0.1); color:var(--white); }
+
+      /* NOTIFICATION TOAST */
+      .toast-container { position:fixed; top:80px; right:20px; z-index:999; display:flex; flex-direction:column; gap:10px; }
+      .toast { background:var(--card-bg); border:1px solid var(--border); border-radius:12px; padding:14px 18px; display:flex; align-items:flex-start; gap:12px; min-width:280px; max-width:360px; box-shadow:0 8px 32px rgba(0,0,0,0.6); animation:toastIn 0.3s ease; }
+      .toast.success { border-color:rgba(76,175,26,0.35); }
+      .toast.error { border-color:rgba(255,87,87,0.35); }
+      @keyframes toastIn { from{transform:translateX(20px);opacity:0} to{transform:none;opacity:1} }
+      .toast-icon { font-size:1.1rem; flex-shrink:0; margin-top:1px; }
+      .toast-text h4 { font-size:0.85rem; font-weight:600; color:var(--white); margin-bottom:2px; }
+      .toast-text p { font-size:0.78rem; color:var(--muted); line-height:1.4; }
+
+      /* NOTIFICATION BELL */
+      .notif-btn { position:relative; background:rgba(255,255,255,0.06); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:var(--muted); font-size:1rem; cursor:pointer; transition:all 0.2s; }
+      .notif-btn:hover { background:rgba(255,255,255,0.1); color:var(--white); }
+      .notif-dot { position:absolute; top:5px; right:5px; width:8px; height:8px; background:var(--red); border-radius:50%; display:none; border:1.5px solid var(--dark); }
+      .notif-dot.show { display:block; }
+
+      /* ALERT BOX */
+      .alert { padding:12px 16px; border-radius:10px; font-size:0.84rem; margin-bottom:16px; }
+      .alert.info { background:rgba(74,158,255,0.08); border:1px solid rgba(74,158,255,0.25); color:var(--blue); }
+      .alert.success { background:rgba(76,175,26,0.08); border:1px solid rgba(76,175,26,0.25); color:var(--green); }
+      .alert.warning { background:rgba(201,168,76,0.08); border:1px solid rgba(201,168,76,0.25); color:var(--gold); }
+
+      /* ORDER DETAIL */
+      .order-detail-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.05); font-size:0.84rem; }
+      .order-detail-row:last-child { border-bottom:none; }
+      .order-detail-label { color:var(--muted); }
+      .order-detail-value { color:var(--white); font-weight:500; text-align:right; max-width:60%; word-break:break-word; }
+
+      /* RESPONSIVE */
+      @media (max-width:900px) {
+        #admin-wrap { grid-template-columns:1fr; }
+        .sidebar { display:flex; flex-wrap:nowrap; overflow-x:auto; border-right:none; border-bottom:1px solid var(--border); padding:10px 16px; gap:4px; }
+        .sidebar-section { display:none; }
+        .sidebar-link { border-left:none; border-bottom:3px solid transparent; white-space:nowrap; border-radius:8px; }
+        .sidebar-link.active { border-bottom-color:var(--green); border-left:none; background:rgba(76,175,26,0.07); }
+        .admin-main { padding:20px 16px; }
+        .stats-row { grid-template-columns:repeat(2,1fr); }
+        .filter-input { min-width:140px; }
+      }
+      @media (max-width:600px) {
+        #header { padding:0 16px; }
+        .stats-row { grid-template-columns:1fr 1fr; }
+        .admin-table { font-size:0.78rem; }
+        .admin-table th, .admin-table td { padding:8px 10px; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- ACCESS GUARD -->
+    <div id="accessGuard" style="display:none;position:fixed;inset:0;background:#0a0a0a;z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:16px;">
+      <div style="font-size:2rem;">🔒</div>
+      <div style="font-family:'Playfair Display',serif;font-size:1.2rem;color:#f5f5f5;">Access Denied</div>
+      <div style="color:#888;font-size:0.88rem;">You do not have admin privileges.</div>
+      <a href="shop.html" style="margin-top:8px;padding:10px 24px;background:#4caf1a;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;font-size:0.9rem;">← Back to Shop</a>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- HEADER -->
+    <header id="header">
+      <a href="shop.html" class="logo-text">
+        Ms.ThoXie
+        <span class="admin-badge">Admin</span>
+      </a>
+      <div class="header-right">
+        <button class="notif-btn" id="notifBtn" title="Notifications">
+          🔔
+          <span class="notif-dot" id="notifDot"></span>
+        </button>
+        <a href="shop.html" class="btn-sm">← Shop</a>
+        <button class="btn-sm danger" id="logoutBtn">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- LAYOUT -->
+    <div id="admin-wrap">
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-section">Overview</div>
+        <button class="sidebar-link active" data-tab="dashboard">
+          <span class="icon">📊</span> Dashboard
+        </button>
+
+        <div class="sidebar-section">Orders</div>
+        <button class="sidebar-link" data-tab="orders">
+          <span class="icon">📦</span> All Orders
+        </button>
+        <button class="sidebar-link" data-tab="pending">
+          <span class="icon">⏳</span> Pending
+        </button>
+
+        <div class="sidebar-section">Users</div>
+        <button class="sidebar-link" data-tab="users">
+          <span class="icon">👥</span> All Users
+        </button>
+
+        <div class="sidebar-section">System</div>
+        <button class="sidebar-link" data-tab="notifications">
+          <span class="icon">🔔</span> Notifications
+        </button>
+        <button class="sidebar-link" data-tab="settings">
+          <span class="icon">⚙️</span> Settings
+        </button>
+      </aside>
+
+      <!-- MAIN -->
+      <main class="admin-main">
+
+        <!-- DASHBOARD TAB -->
+        <div class="tab-panel active" id="tab-dashboard">
+          <div class="section-head">
+            <h2>📊 Dashboard</h2>
+            <div class="section-head-right">
+              <span style="color:var(--muted);font-size:0.82rem;" id="lastRefresh">Loading…</span>
+              <button class="btn-sm" onclick="window._admin.loadDashboard()">↻ Refresh</button>
+            </div>
+          </div>
+
+          <div class="stats-row" id="statsRow">
+            <div class="stat-card gold">
+              <div class="stat-label">Total Orders</div>
+              <div class="stat-value" id="statOrders">—</div>
+              <div class="stat-sub">All time</div>
+            </div>
+            <div class="stat-card green">
+              <div class="stat-label">Revenue</div>
+              <div class="stat-value" id="statRevenue">—</div>
+              <div class="stat-sub">Confirmed orders</div>
+            </div>
+            <div class="stat-card blue">
+              <div class="stat-label">Customers</div>
+              <div class="stat-value" id="statUsers">—</div>
+              <div class="stat-sub">Registered accounts</div>
+            </div>
+            <div class="stat-card red">
+              <div class="stat-label">Pending</div>
+              <div class="stat-value" id="statPending">—</div>
+              <div class="stat-sub">Awaiting confirmation</div>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2>Recent Orders</h2>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Order #</th>
+                  <th>Customer</th>
+                  <th>Items</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="recentOrdersBody">
+                <tr><td colspan="7" class="loading-row"><span class="spinner"></span>Loading orders…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ALL ORDERS TAB -->
+        <div class="tab-panel" id="tab-orders">
+          <div class="section-head">
+            <h2>📦 All Orders</h2>
+            <div class="section-head-right">
+              <div class="filter-bar">
+                <input class="filter-input" type="text" id="orderSearch" placeholder="Search name / order #…">
+                <select class="filter-select" id="orderStatusFilter">
+                  <option value="">All Statuses</option>
+                  <option value="pending">Pending</option>
+                  <option value="confirmed">Confirmed</option>
+                  <option value="shipped">Shipped</option>
+                  <option value="delivered">Delivered</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+                <button class="btn-sm" onclick="window._admin.loadOrders()">↻ Refresh</button>
+              </div>
+            </div>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Order #</th>
+                  <th>Customer</th>
+                  <th>Email</th>
+                  <th>Items</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ordersBody">
+                <tr><td colspan="8" class="loading-row"><span class="spinner"></span>Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PENDING ORDERS TAB -->
+        <div class="tab-panel" id="tab-pending">
+          <div class="section-head">
+            <h2>⏳ Pending Orders</h2>
+            <div class="section-head-right">
+              <button class="btn-sm" onclick="window._admin.loadPending()">↻ Refresh</button>
+            </div>
+          </div>
+          <div class="alert info">These orders are awaiting payment confirmation. Update status once EFT is verified.</div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Order #</th>
+                  <th>Customer</th>
+                  <th>Phone</th>
+                  <th>Total</th>
+                  <th>EFT Ref</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="pendingBody">
+                <tr><td colspan="7" class="loading-row"><span class="spinner"></span>Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- USERS TAB -->
+        <div class="tab-panel" id="tab-users">
+          <div class="section-head">
+            <h2>👥 All Users</h2>
+            <div class="section-head-right">
+              <input class="filter-input" type="text" id="userSearch" placeholder="Search email…">
+              <button class="btn-sm" onclick="window._admin.loadUsers()">↻ Refresh</button>
+            </div>
+          </div>
+          <div class="alert warning">Role changes take effect immediately. Only the owner can assign/revoke admin roles.</div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Email</th>
+                  <th>Name</th>
+                  <th>Role</th>
+                  <th>Joined</th>
+                  <th>Orders</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersBody">
+                <tr><td colspan="6" class="loading-row"><span class="spinner"></span>Loading users…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- NOTIFICATIONS TAB -->
+        <div class="tab-panel" id="tab-notifications">
+          <div class="section-head">
+            <h2>🔔 Notifications</h2>
+            <div class="section-head-right">
+              <button class="btn-sm" onclick="window._admin.markAllRead()">Mark all read</button>
+              <button class="btn-sm" onclick="window._admin.loadNotifications()">↻ Refresh</button>
+            </div>
+          </div>
+          <div id="notifList" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="loading-row"><span class="spinner"></span>Loading…</div>
+          </div>
+        </div>
+
+        <!-- SETTINGS TAB -->
+        <div class="tab-panel" id="tab-settings">
+          <div class="section-head">
+            <h2>⚙️ System Settings</h2>
+          </div>
+          <div class="alert info">Owner-level settings. Changes apply site-wide.</div>
+
+          <div class="admin-table-wrap" style="padding:24px;">
+            <div class="section-head" style="margin-bottom:14px;"><h2 style="font-size:1rem;">Business Info</h2></div>
+            <div class="modal-field">
+              <label>Business Name</label>
+              <input class="modal-input" id="bizName" value="Ms_ThoXie Lifestyle Brand">
+            </div>
+            <div class="modal-field">
+              <label>Contact Email</label>
+              <input class="modal-input" id="bizEmail" value="moremimantema@gmail.com">
+            </div>
+            <div class="modal-field">
+              <label>Contact Phone</label>
+              <input class="modal-input" id="bizPhone" value="+27 73 319 7792">
+            </div>
+            <div class="modal-field">
+              <label>Bank Name</label>
+              <input class="modal-input" id="bankName" value="FNB">
+            </div>
+            <div class="modal-field">
+              <label>Account Holder</label>
+              <input class="modal-input" id="bankHolder" value="Ms Moremi Mantema">
+            </div>
+            <div class="modal-field">
+              <label>Account Number</label>
+              <input class="modal-input" id="bankAccount" value="62941234567">
+            </div>
+            <div class="modal-field">
+              <label>Branch Code</label>
+              <input class="modal-input" id="bankBranch" value="250655">
+            </div>
+            <div class="modal-field">
+              <label>Notification Email (owner alerts go here)</label>
+              <input class="modal-input" id="ownerEmail" value="moremimantema@gmail.com">
+            </div>
+            <button class="btn-primary" onclick="window._admin.saveSettings()" style="margin-top:8px;">Save Settings ✦</button>
+            <div id="settingsSaveMsg" style="margin-top:10px;font-size:0.82rem;"></div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- ORDER DETAIL MODAL -->
+    <div class="modal-overlay" id="orderModal">
+      <div class="modal">
+        <div class="modal-head">
+          <h3 id="orderModalTitle">Order Details</h3>
+          <button class="modal-close" onclick="window._admin.closeModal('orderModal')">✕</button>
+        </div>
+        <div class="modal-body" id="orderModalBody"></div>
+        <div class="modal-foot">
+          <button class="btn-cancel" onclick="window._admin.closeModal('orderModal')">Close</button>
+          <button class="btn-primary" id="orderModalAction">Update Status</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTIFY USER MODAL -->
+    <div class="modal-overlay" id="notifyModal">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>Send Notification</h3>
+          <button class="modal-close" onclick="window._admin.closeModal('notifyModal')">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-field">
+            <label>Recipient Email</label>
+            <input class="modal-input" id="notifyEmail" readonly>
+          </div>
+          <div class="modal-field">
+            <label>Subject</label>
+            <input class="modal-input" id="notifySubject" placeholder="e.g. Your order has been confirmed!">
+          </div>
+          <div class="modal-field">
+            <label>Message</label>
+            <textarea class="modal-textarea" id="notifyMessage" rows="4" placeholder="Write your message to the customer…"></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn-cancel" onclick="window._admin.closeModal('notifyModal')">Cancel</button>
+          <button class="btn-primary" onclick="window._admin.sendNotification()">Send Notification</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ✅ type="module" is REQUIRED — do not remove it -->
+    <script type="module" src="adminManager.js"></script>
+  </body>
+</html>

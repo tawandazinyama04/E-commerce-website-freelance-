@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Creator Tools — Ms_ThoXie Lifestyle Brand</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <script src="Imageconfig.js"></script>
+    <style>
+      :root {
+        --black: #0a0a0a; --dark: #111111; --card-bg: #161616;
+        --green: #4caf1a; --green-hover: #5fd420; --gold: #c9a84c;
+        --white: #f5f5f5; --muted: #aaaaaa; --border: rgba(255,255,255,0.08);
+        --tiktok: #010101; --instagram: #c13584; --facebook: #1877f2;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { font-family: 'Outfit', sans-serif; background-color: var(--black); color: var(--white); overflow-x: hidden; }
+
+      #header { position: sticky; top: 0; z-index: 200; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; background: rgba(10,10,10,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); height: 72px; }
+      .logo-text { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; letter-spacing: 0.04em; color: var(--white); text-decoration: none; }
+      .navbar ul { display: flex; list-style: none; gap: 8px; }
+      .navbar a { display: block; padding: 8px 16px; text-decoration: none; color: var(--muted); font-size: 0.9rem; font-weight: 500; letter-spacing: 0.03em; border-radius: 6px; transition: color 0.2s, background 0.2s; }
+      .navbar a:hover, .navbar a.active { color: var(--white); background: rgba(255,255,255,0.07); }
+      .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; background: none; border: none; }
+      .hamburger span { display: block; width: 24px; height: 2px; background: var(--white); border-radius: 2px; transition: all 0.3s; }
+      .mobile-nav { display: none; position: fixed; top: 72px; left: 0; right: 0; background: rgba(10,10,10,0.98); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 16px 20px; z-index: 199; }
+      .mobile-nav.open { display: block; }
+      .mobile-nav ul { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+      .mobile-nav a { display: block; padding: 12px 16px; text-decoration: none; color: var(--muted); font-size: 0.95rem; font-weight: 500; border-radius: 8px; transition: color 0.2s, background 0.2s; }
+      .mobile-nav a:hover, .mobile-nav a.active { color: var(--white); background: rgba(255,255,255,0.07); }
+      .header-right { display: flex; align-items: center; gap: 16px; }
+      .cart-btn { position: relative; background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; color: var(--white); font-size: 0.9rem; cursor: pointer; font-family: 'Outfit', sans-serif; transition: background 0.2s; display: flex; align-items: center; gap: 6px; text-decoration: none; }
+      .cart-btn:hover { background: rgba(255,255,255,0.1); }
+      .cart-count { background: var(--green); color: #fff; font-size: 0.72rem; font-weight: 700; border-radius: 100px; padding: 1px 7px; min-width: 20px; text-align: center; }
+
+      #hero { position: relative; padding: 100px 40px 80px; overflow: hidden; background: var(--dark); }
+      #hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 90% at 60% 50%, rgba(76,175,26,0.07) 0%, transparent 70%), radial-gradient(ellipse 40% 60% at 10% 80%, rgba(201,168,76,0.04) 0%, transparent 60%); pointer-events: none; }
+      .hero-inner { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; max-width: 1100px; margin: 0 auto; }
+      .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(76,175,26,0.12); border: 1px solid rgba(76,175,26,0.3); border-radius: 100px; padding: 6px 16px; font-size: 0.8rem; font-weight: 600; color: var(--green); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 24px; }
+      .hero-content h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.4rem, 4.5vw, 3.4rem); font-weight: 900; line-height: 1.1; color: var(--white); margin-bottom: 16px; }
+      .hero-content h1 .gold { color: var(--gold); }
+      .hero-content p { color: var(--muted); font-size: 0.95rem; line-height: 1.7; margin-bottom: 32px; max-width: 460px; }
+      .btn-primary { display: inline-block; background: var(--green); color: #fff; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.95rem; padding: 14px 44px; border-radius: 100px; border: none; cursor: pointer; text-decoration: none; transition: background 0.2s, transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 24px rgba(76,175,26,0.35); letter-spacing: 0.02em; }
+      .btn-primary:hover { background: var(--green-hover); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(76,175,26,0.5); }
+
+      /* Hero right image */
+      .hero-img-box {
+        width: 100%;
+        min-height: 380px;
+        border-radius: 24px;
+        overflow: hidden;
+        background: #1a1a1a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        max-width: 440px;
+        margin-left: auto;
+      }
+      .hero-img-box img { width: 100%; height: 100%; object-fit: cover; border-radius: 24px; display: block; min-height: 380px; }
+      .hero-img-box .fi { font-size: 5rem; opacity: 0.2; }
+
+      #products { padding: 90px 40px; background: var(--black); text-align: center; }
+      .section-tag { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); margin-bottom: 12px; }
+      .section-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 700; color: var(--white); margin-bottom: 12px; }
+      .section-sub { color: var(--muted); font-size: 0.95rem; max-width: 520px; margin: 0 auto 56px; line-height: 1.7; }
+      .products-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; max-width: 1000px; margin: 0 auto; }
+      .product-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s; }
+      .product-card:hover { transform: translateY(-8px); border-color: rgba(76,175,26,0.3); box-shadow: 0 24px 64px rgba(0,0,0,0.5); }
+
+      /* Product image — shows real photo or emoji fallback */
+      .product-img-box {
+        width: 100%;
+        aspect-ratio: 1;
+        background: #1a1a1a;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+      .product-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .product-img-box .fi { font-size: 4rem; opacity: 0.3; }
+      .product-label { position: absolute; top: 14px; right: 14px; background: var(--green); color: #fff; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 10px; border-radius: 100px; z-index: 2; }
+
+      .product-body { padding: 22px 24px 26px; text-align: left; }
+      .product-body h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--white); margin-bottom: 8px; }
+      .product-body p { color: var(--muted); font-size: 0.85rem; line-height: 1.6; margin-bottom: 16px; }
+      .product-price { font-size: 1.1rem; font-weight: 700; color: var(--gold); margin-bottom: 16px; }
+      .btn-shop { display: inline-block; background: var(--green); color: #fff; border: none; border-radius: 8px; padding: 10px 24px; font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 700; cursor: pointer; text-decoration: none; transition: background 0.2s; }
+      .btn-shop:hover { background: var(--green-hover); }
+
+      #why { padding: 90px 40px; background: var(--dark); text-align: center; }
+      .why-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; max-width: 1100px; margin: 56px auto 0; }
+      .why-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 32px 20px; text-align: center; transition: transform 0.3s, border-color 0.3s; }
+      .why-box:hover { transform: translateY(-4px); border-color: rgba(76,175,26,0.3); }
+      .why-icon { font-size: 2.4rem; margin-bottom: 14px; display: block; }
+      .why-box h4 { font-size: 0.9rem; font-weight: 700; color: var(--white); letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 8px; }
+      .why-box p { color: var(--muted); font-size: 0.83rem; line-height: 1.6; }
+
+      #social { padding: 90px 40px; background: var(--black); text-align: center; }
+      .social-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; max-width: 1000px; margin: 0 auto; }
+      .social-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 24px; padding: 44px 32px 36px; display: flex; flex-direction: column; align-items: center; text-align: center; transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s; position: relative; overflow: hidden; }
+      .social-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; border-radius: 24px 24px 0 0; }
+      .social-card.tiktok::before { background: linear-gradient(90deg, #ff0050, #00f2ea); }
+      .social-card.instagram::before { background: linear-gradient(90deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+      .social-card.facebook::before { background: var(--facebook); }
+      .social-card:hover { transform: translateY(-8px); box-shadow: 0 24px 64px rgba(0,0,0,0.5); }
+      .social-card.tiktok:hover { border-color: rgba(0,242,234,0.3); }
+      .social-card.instagram:hover { border-color: rgba(193,53,132,0.4); }
+      .social-card.facebook:hover { border-color: rgba(24,119,242,0.4); }
+      .social-logo { width: 64px; height: 64px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; font-size: 2rem; }
+      .social-logo.tiktok { background: #010101; border: 1px solid rgba(255,255,255,0.1); }
+      .social-logo.instagram { background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+      .social-logo.facebook { background: var(--facebook); }
+      .social-card h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: var(--white); margin-bottom: 10px; }
+      .social-card p { color: var(--muted); font-size: 0.88rem; line-height: 1.6; margin-bottom: 28px; flex: 1; }
+      .social-stat { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 20px; padding: 6px 14px; border-radius: 100px; border: 1px solid var(--border); color: var(--muted); }
+      .btn-social { display: inline-flex; align-items: center; gap: 8px; border: none; border-radius: 100px; padding: 12px 32px; font-family: 'Outfit', sans-serif; font-size: 0.9rem; font-weight: 700; cursor: pointer; text-decoration: none; transition: opacity 0.2s, transform 0.2s; color: #fff; width: 100%; justify-content: center; margin-bottom: 10px; }
+      .btn-social:hover { opacity: 0.85; transform: translateY(-2px); }
+      .btn-social.tiktok { background: linear-gradient(135deg, #ff0050, #010101); }
+      .btn-social.instagram { background: linear-gradient(135deg, #f09433, #dc2743, #bc1888); }
+      .btn-social.facebook { background: var(--facebook); }
+      .btn-social-outline { display: inline-flex; align-items: center; gap: 8px; background: transparent; border-radius: 100px; padding: 11px 32px; font-family: 'Outfit', sans-serif; font-size: 0.88rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: background 0.2s, transform 0.2s; color: var(--muted); width: 100%; justify-content: center; border: 1px solid var(--border); }
+      .btn-social-outline:hover { background: rgba(255,255,255,0.05); color: var(--white); transform: translateY(-2px); }
+
+      #cta { background: linear-gradient(135deg, #0d1a09 0%, #0a0a0a 50%, #111a09 100%); padding: 80px 40px; text-align: center; border-top: 1px solid rgba(76,175,26,0.15); }
+      #cta h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3vw, 2.4rem); color: var(--white); margin-bottom: 24px; }
+      footer { background: var(--black); border-top: 1px solid var(--border); padding: 32px 40px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+      footer p { color: var(--muted); font-size: 0.85rem; }
+      .footer-links { display: flex; gap: 24px; }
+      .footer-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+      .footer-links a:hover { color: var(--white); }
+
+      @media (max-width: 900px) {
+        #header { padding: 0 20px; }
+        .navbar { display: none; }
+        .hamburger { display: flex; }
+        #hero { padding: 60px 20px; }
+        .hero-inner { grid-template-columns: 1fr; }
+        .hero-img-box { max-width: 100%; margin-left: 0; }
+        #products { padding: 60px 20px; }
+        .products-grid { grid-template-columns: 1fr; max-width: 380px; }
+        #why { padding: 60px 20px; }
+        .why-grid { grid-template-columns: repeat(2, 1fr); }
+        #social { padding: 60px 20px; }
+        .social-grid { grid-template-columns: 1fr; max-width: 420px; }
+        footer { flex-direction: column; text-align: center; padding: 24px 20px; }
+        .footer-links { flex-wrap: wrap; justify-content: center; }
+      }
+      @media (max-width: 480px) { .why-grid { grid-template-columns: 1fr; } }
+    </style>
+
+    <style id="theme-vars">
+      /* Light mode overrides — toggled by accountMenu.js */
+      [data-theme="light"] {
+        color-scheme: light;
+      }
+      [data-theme="light"] body {
+        background-color: #f8f8f6 !important;
+        color: #1a1a1a !important;
+      }
+      [data-theme="light"] #header {
+        background: rgba(248,248,246,0.97) !important;
+        border-bottom-color: rgba(0,0,0,0.1) !important;
+      }
+      [data-theme="light"] .mobile-nav {
+        background: rgba(248,248,246,0.98) !important;
+        border-bottom-color: rgba(0,0,0,0.1) !important;
+      }
+      [data-theme="light"] .panel,
+      [data-theme="light"] .auth-card,
+      [data-theme="light"] .product-card,
+      [data-theme="light"] .admin-table-wrap,
+      [data-theme="light"] .stat-card {
+        background: #ffffff !important;
+        border-color: rgba(0,0,0,0.09) !important;
+      }
+      [data-theme="light"] footer {
+        background: #f0f0ee !important;
+        border-top-color: rgba(0,0,0,0.09) !important;
+      }
+      [data-theme="light"] .acct-modal,
+      [data-theme="light"] .account-dropdown {
+        background: #ffffff !important;
+        border-color: rgba(0,0,0,0.12) !important;
+      }
+    </style>
+  </head>
+  <body>
+
+    <header id="header">
+      <a href="home.html" class="logo-text">Ms.ThoXie</a>
+      <nav class="navbar">
+        <ul>
+          <li><a href="home.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="shop.html">Shop</a></li>
+          <li><a href="creator.html" class="active">Creator Tools</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="login.html">Login</a></li>
+        </ul>
+      </nav>
+      <div class="header-right">
+        <a class="cart-btn" href="cart.html" id="cartBtn">
+          🛒 Cart <span class="cart-count" id="cartCount">0</span>
+        </a>
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="mobile-nav" id="mobileNav">
+      <ul>
+        <li><a href="home.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="shop.html">Shop</a></li>
+        <li><a href="creator.html" class="active">Creator Tools</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="login.html">Login</a></li>
+      </ul>
+    </nav>
+
+    <main>
+
+      <section id="hero">
+        <div class="hero-inner">
+          <div class="hero-content">
+            <div class="hero-badge">🎬 For Content Creators</div>
+            <h1>Shine Bright.<br>Create <span class="gold">Fearlessly.</span></h1>
+            <p>Professional lighting tools for creators who demand quality — ring lights, camera lights, and portable pocket lights engineered to elevate your content anywhere you go.</p>
+            <a href="shop.html" class="btn-primary">Shop Creator Tools</a>
+          </div>
+
+          <!-- Hero image — set CREATOR_HERO in imageConfig.js -->
+          <div class="hero-img-box" id="creatorHeroImg"></div>
+        </div>
+      </section>
+
+      <section id="products">
+        <p class="section-tag">✦ Our Lighting Range</p>
+        <h2 class="section-title">Creator Lighting Tools</h2>
+        <p class="section-sub">Studio-quality light in every format — for bedroom creators, professional influencers, and everyone in between.</p>
+        <div class="products-grid">
+
+          <div class="product-card">
+            <!-- Ring Light image — set CREATOR_RING in imageConfig.js -->
+            <div class="product-img-box" id="ringLightImg">
+              <span class="product-label">Popular</span>
+            </div>
+            <div class="product-body">
+              <h3>18" LED Ring Light Kit</h3>
+              <p>Complete ring light with tripod stand, phone holder, and remote. Three colour modes. Perfect for TikTok, YouTube &amp; live streaming.</p>
+              <p class="product-price">R 1 299</p>
+              <a href="shop.html" class="btn-shop">Shop Now</a>
+            </div>
+          </div>
+
+          <div class="product-card">
+            <!-- Camera Light image — set CREATOR_CAMERA in imageConfig.js -->
+            <div class="product-img-box" id="cameraLightImg"></div>
+            <div class="product-body">
+              <h3>Portable Camera Fill Light</h3>
+              <p>Compact and powerful bi-colour LED panel. Cold shoe mount compatible. Dimmable 0–100%. Ideal for vlogging and photo shoots.</p>
+              <p class="product-price">R 799</p>
+              <a href="shop.html" class="btn-shop">Shop Now</a>
+            </div>
+          </div>
+
+          <div class="product-card">
+            <!-- Pocket Light image — set CREATOR_POCKET in imageConfig.js -->
+            <div class="product-img-box" id="pocketLightImg"></div>
+            <div class="product-body">
+              <h3>Cellphone Pocket Clip Light</h3>
+              <p>Clips onto your phone in seconds. Three brightness levels. USB rechargeable. Create anywhere — no power outlet needed.</p>
+              <p class="product-price">R 349</p>
+              <a href="shop.html" class="btn-shop">Shop Now</a>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <section id="why">
+        <p class="section-tag">✦ Why Ms_ThoXie Lights</p>
+        <h2 class="section-title">Built for Creators, By Creators</h2>
+        <p class="section-sub">We know what it takes to make great content because we create it every day.</p>
+        <div class="why-grid">
+          <div class="why-box"><span class="why-icon">☀️</span><h4>Bright Output</h4><p>High-lumen LEDs that deliver flicker-free, professional-grade lighting every time.</p></div>
+          <div class="why-box"><span class="why-icon">🔋</span><h4>Long Battery</h4><p>Rechargeable options with up to 8 hours of continuous use on a single charge.</p></div>
+          <div class="why-box"><span class="why-icon">🎨</span><h4>Colour Accuracy</h4><p>CRI 95+ ensures true-to-life skin tones and vibrant colours in every shot.</p></div>
+          <div class="why-box"><span class="why-icon">📦</span><h4>Portable Design</h4><p>Lightweight and compact — fits in your bag so your studio goes wherever you do.</p></div>
+        </div>
+      </section>
+
+      <section id="social">
+        <p class="section-tag">✦ Join Our Community</p>
+        <h2 class="section-title">Connect With Us</h2>
+        <p class="section-sub">Follow Ms_ThoXie across all platforms — tutorials, drops, tarot content &amp; creator tips waiting for you.</p>
+        <div class="social-grid">
+          <div class="social-card tiktok">
+            <div class="social-logo tiktok">
+              <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32">
+                <path d="M27.2 7.2c-1.9-.3-3.5-1.4-4.6-2.9-.8-1.1-1.2-2.4-1.2-3.8h-4.8v19.2c0 2-1.6 3.6-3.6 3.6s-3.6-1.6-3.6-3.6 1.6-3.6 3.6-3.6c.4 0 .7.1 1 .2V11.4c-.3 0-.7-.1-1-.1-4.7 0-8.4 3.8-8.4 8.4s3.8 8.4 8.4 8.4 8.4-3.8 8.4-8.4V12c1.6 1 3.5 1.6 5.5 1.6V8.8c-.6 0-1.1-.1-1.7-.2z" fill="#fff"/>
+              </svg>
+            </div>
+            <h3>TikTok</h3>
+            <p>Watch lighting tutorials, tarot readings, behind-the-scenes content &amp; limited edition drops.</p>
+            <div class="social-stat">📲 Tutorials &amp; Drops</div>
+            <a href="https://www.tiktok.com/@ms_thoxie" target="_blank" rel="noopener" class="btn-social tiktok">▶ Follow on TikTok</a>
+            <a href="https://www.tiktok.com/login" target="_blank" rel="noopener" class="btn-social-outline">Login to TikTok</a>
+          </div>
+          <div class="social-card instagram">
+            <div class="social-logo instagram">
+              <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32">
+                <rect x="4" y="4" width="24" height="24" rx="7" stroke="white" stroke-width="2.2"/>
+                <circle cx="16" cy="16" r="5.5" stroke="white" stroke-width="2.2"/>
+                <circle cx="23" cy="9" r="1.4" fill="white"/>
+              </svg>
+            </div>
+            <h3>Instagram</h3>
+            <p>Discover our latest collections, zodiac aesthetics, crystal jewellery lookbooks &amp; creator lifestyle moments.</p>
+            <div class="social-stat">📸 Style &amp; Lookbooks</div>
+            <a href="https://www.instagram.com/ms_thoxie" target="_blank" rel="noopener" class="btn-social instagram">♥ Follow on Instagram</a>
+            <a href="https://www.instagram.com/accounts/login/" target="_blank" rel="noopener" class="btn-social-outline">Login to Instagram</a>
+          </div>
+          <div class="social-card facebook">
+            <div class="social-logo facebook">
+              <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32">
+                <path d="M18 28V18h3.4l.5-4H18v-2.5c0-1.2.3-2 2-2H22V6.1c-.3 0-1.5-.1-2.9-.1C16 6 14 7.8 14 11.3V14H10.6v4H14v10H18z" fill="white"/>
+              </svg>
+            </div>
+            <h3>Facebook</h3>
+            <p>Join our Facebook community for exclusive giveaways, event announcements, product launches &amp; connect with fellow fans.</p>
+            <div class="social-stat">👥 Community &amp; Events</div>
+            <a href="https://www.facebook.com/ms.thoxie" target="_blank" rel="noopener" class="btn-social facebook">👍 Follow on Facebook</a>
+            <a href="https://www.facebook.com/login/" target="_blank" rel="noopener" class="btn-social-outline">Login to Facebook</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="cta">
+        <h2>Ready to Level Up Your Content?</h2>
+        <a href="shop.html" class="btn-primary">Shop Creator Tools</a>
+      </section>
+
+    </main>
+
+    <footer>
+      <p>&copy; 2026 Ms_ThoXie. All rights reserved. | +27 73 319 7792 | moremimantema@gmail.com</p>
+      <div class="footer-links">
+        <a href="login.html#privacy">Privacy Policy</a>
+        <a href="login.html#terms">Terms of Service</a>
+        <a href="contact.html">Contact Us</a>
+      </div>
+    </footer>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+<script src="supabaseClient.js"></script>
+<script src="accountMenu.js"></script>
+<script src="cartAuth.js"></script>
+<script src="cartManager.js"></script>
+
+
+
+    <script>
+      const hamburger = document.getElementById('hamburger');
+      const mobileNav = document.getElementById('mobileNav');
+      hamburger.addEventListener('click', () => mobileNav.classList.toggle('open'));
+      mobileNav.querySelectorAll('a').forEach(l => l.addEventListener('click', () => mobileNav.classList.remove('open')));
+
+      const IMG = window.THOXIE_IMAGES;
+
+      function imgOrFallback(src, alt, fallbackEmoji, extraStyle) {
+        const img = document.createElement('img');
+        img.src = src; img.alt = alt;
+        if (extraStyle) img.style.cssText = extraStyle;
+        img.onerror = function() {
+          const span = document.createElement('span');
+          span.className = 'fi'; span.textContent = fallbackEmoji;
+          this.parentNode.replaceChild(span, this);
+        };
+        return img;
+      }
+
+      // Hero image
+      document.getElementById('creatorHeroImg').appendChild(
+        imgOrFallback(IMG.CREATOR_HERO, 'Creator Tools', '🎬', 'width:100%;min-height:380px;object-fit:cover;border-radius:24px;display:block;')
+      );
+
+      // Product images — label must stay above image
+      function setProductImg(id, src, alt, emoji) {
+        const box = document.getElementById(id);
+        const img = imgOrFallback(src, alt, emoji, 'width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0;');
+        box.style.position = 'relative';
+        // insert before the label span if present
+        const label = box.querySelector('.product-label');
+        box.insertBefore(img, label || null);
+      }
+
+      setProductImg('ringLightImg',   IMG.CREATOR_RING,   '18" Ring Light',     '💡');
+      setProductImg('cameraLightImg', IMG.CREATOR_CAMERA, 'Camera Fill Light',  '🎬');
+      setProductImg('pocketLightImg', IMG.CREATOR_POCKET, 'Pocket Clip Light',  '📱');
+    </script>
+    <script type="module">
+      import { refreshCartCount } from './cartManager.js';
+      import { supabase } from './supabaseClient.js';
+      import './accountMenu.js';
+    </script>
+  
+</body>
+</html>

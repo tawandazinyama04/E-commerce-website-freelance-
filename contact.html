@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact — Ms_ThoXie Lifestyle Brand</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <script src="Imageconfig.js"></script>
+    <style>
+      :root {
+        --black: #0a0a0a; --dark: #111111; --card-bg: #161616;
+        --green: #4caf1a; --green-hover: #5fd420; --gold: #c9a84c;
+        --white: #f5f5f5; --muted: #aaaaaa; --border: rgba(255,255,255,0.08);
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { font-family: 'Outfit', sans-serif; background-color: var(--black); color: var(--white); overflow-x: hidden; }
+
+      #header { position: sticky; top: 0; z-index: 200; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; background: rgba(10,10,10,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); height: 72px; }
+      .logo-text { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; letter-spacing: 0.04em; color: var(--white); text-decoration: none; }
+      .navbar ul { display: flex; list-style: none; gap: 8px; }
+      .navbar a { display: block; padding: 8px 16px; text-decoration: none; color: var(--muted); font-size: 0.9rem; font-weight: 500; letter-spacing: 0.03em; border-radius: 6px; transition: color 0.2s, background 0.2s; }
+      .navbar a:hover, .navbar a.active { color: var(--white); background: rgba(255,255,255,0.07); }
+      .header-right { display: flex; align-items: center; gap: 16px; }
+      .cart-btn { position: relative; background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; color: var(--white); font-size: 0.9rem; cursor: pointer; font-family: 'Outfit', sans-serif; transition: background 0.2s; display: flex; align-items: center; gap: 6px; text-decoration: none; }
+      .cart-btn:hover { background: rgba(255,255,255,0.1); }
+      .cart-count { background: var(--green); color: #fff; font-size: 0.72rem; font-weight: 700; border-radius: 100px; padding: 1px 7px; min-width: 20px; text-align: center; }
+      .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; background: none; border: none; }
+      .hamburger span { display: block; width: 24px; height: 2px; background: var(--white); border-radius: 2px; transition: all 0.3s; }
+      .mobile-nav { display: none; position: fixed; top: 72px; left: 0; right: 0; background: rgba(10,10,10,0.98); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 16px 20px; z-index: 199; }
+      .mobile-nav.open { display: block; }
+      .mobile-nav ul { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+      .mobile-nav a { display: block; padding: 12px 16px; text-decoration: none; color: var(--muted); font-size: 0.95rem; font-weight: 500; border-radius: 8px; transition: color 0.2s, background 0.2s; }
+      .mobile-nav a:hover, .mobile-nav a.active { color: var(--white); background: rgba(255,255,255,0.07); }
+
+      #page-hero { position: relative; padding: 90px 40px 70px; text-align: center; overflow: hidden; background: var(--dark); }
+      #page-hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 80% at 50% 0%, rgba(76,175,26,0.08) 0%, transparent 70%); pointer-events: none; }
+      .page-hero-inner { position: relative; z-index: 2; max-width: 600px; margin: 0 auto; }
+      .section-tag { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); margin-bottom: 12px; }
+      .section-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 700; color: var(--white); margin-bottom: 12px; }
+      .section-sub { color: var(--muted); font-size: 0.95rem; line-height: 1.7; }
+
+      #contact { padding: 80px 40px 100px; background: var(--black); }
+      .contact-inner { display: grid; grid-template-columns: 1fr 1.4fr; gap: 60px; max-width: 1100px; margin: 0 auto; align-items: start; }
+      .contact-info h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--white); margin-bottom: 8px; }
+      .contact-info > p { color: var(--muted); font-size: 0.9rem; line-height: 1.7; margin-bottom: 32px; }
+      .info-cards { display: flex; flex-direction: column; gap: 16px; }
+      .info-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; gap: 16px; transition: border-color 0.3s; }
+      .info-card:hover { border-color: rgba(76,175,26,0.3); }
+      .info-icon { width: 44px; height: 44px; border-radius: 10px; background: rgba(76,175,26,0.1); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+      .info-card-text h6 { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green); margin-bottom: 4px; }
+      .info-card-text p { color: var(--muted); font-size: 0.88rem; }
+
+      /* Contact photo */
+      .contact-photo-box {
+        margin-top: 24px;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #1a1a1a;
+        min-height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .contact-photo-box img { width: 100%; border-radius: 12px; object-fit: cover; display: block; }
+      .contact-photo-box .fi { font-size: 3rem; opacity: 0.3; }
+
+      .social-row { display: flex; gap: 12px; margin-top: 28px; }
+      .social-btn { width: 44px; height: 44px; border-radius: 10px; background: var(--card-bg); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; text-decoration: none; transition: border-color 0.2s, background 0.2s, transform 0.2s; }
+      .social-btn:hover { border-color: rgba(76,175,26,0.4); background: rgba(76,175,26,0.08); transform: translateY(-2px); }
+
+      .contact-form-wrap { background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; padding: 40px; }
+      .contact-form-wrap h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--white); margin-bottom: 28px; }
+      .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+      .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+      .form-group input, .form-group select, .form-group textarea { background: var(--dark); border: 1px solid var(--border); border-radius: 10px; padding: 13px 16px; color: var(--white); font-family: 'Outfit', sans-serif; font-size: 0.92rem; outline: none; transition: border-color 0.2s; width: 100%; }
+      .form-group input::placeholder, .form-group textarea::placeholder { color: #555; }
+      .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: rgba(76,175,26,0.5); }
+      .form-group select option { background: var(--dark); }
+      .form-group textarea { resize: vertical; min-height: 130px; }
+      .btn-submit { width: 100%; background: var(--green); color: #fff; border: none; border-radius: 10px; padding: 14px; font-family: 'Outfit', sans-serif; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: background 0.2s, transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 20px rgba(76,175,26,0.3); letter-spacing: 0.02em; }
+      .btn-submit:hover { background: var(--green-hover); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(76,175,26,0.45); }
+      .form-success { display: none; text-align: center; padding: 28px 20px; }
+      .form-success .checkmark { width: 60px; height: 60px; border-radius: 50%; background: rgba(76,175,26,0.15); border: 2px solid rgba(76,175,26,0.4); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 16px; }
+      .form-success h4 { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--white); margin-bottom: 8px; }
+      .form-success p { color: var(--muted); font-size: 0.9rem; }
+
+      footer { background: var(--black); border-top: 1px solid var(--border); padding: 32px 40px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+      footer p { color: var(--muted); font-size: 0.85rem; }
+      .footer-links { display: flex; gap: 24px; }
+      .footer-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+      .footer-links a:hover { color: var(--white); }
+
+      @media (max-width: 900px) {
+        #header { padding: 0 20px; }
+        .navbar { display: none; }
+        .hamburger { display: flex; }
+        #page-hero { padding: 60px 20px 50px; }
+        #contact { padding: 60px 20px 80px; }
+        .contact-inner { grid-template-columns: 1fr; gap: 40px; }
+        .form-row { grid-template-columns: 1fr; }
+        .contact-form-wrap { padding: 28px 20px; }
+        footer { flex-direction: column; text-align: center; padding: 24px 20px; }
+        .footer-links { flex-wrap: wrap; justify-content: center; }
+      }
+    </style>
+
+    <style id="theme-vars">
+      /* Light mode overrides — toggled by accountMenu.js */
+      [data-theme="light"] {
+        color-scheme: light;
+      }
+      [data-theme="light"] body {
+        background-color: #f8f8f6 !important;
+        color: #1a1a1a !important;
+      }
+      [data-theme="light"] #header {
+        background: rgba(248,248,246,0.97) !important;
+        border-bottom-color: rgba(0,0,0,0.1) !important;
+      }
+      [data-theme="light"] .mobile-nav {
+        background: rgba(248,248,246,0.98) !important;
+        border-bottom-color: rgba(0,0,0,0.1) !important;
+      }
+      [data-theme="light"] .panel,
+      [data-theme="light"] .auth-card,
+      [data-theme="light"] .product-card,
+      [data-theme="light"] .admin-table-wrap,
+      [data-theme="light"] .stat-card {
+        background: #ffffff !important;
+        border-color: rgba(0,0,0,0.09) !important;
+      }
+      [data-theme="light"] footer {
+        background: #f0f0ee !important;
+        border-top-color: rgba(0,0,0,0.09) !important;
+      }
+      [data-theme="light"] .acct-modal,
+      [data-theme="light"] .account-dropdown {
+        background: #ffffff !important;
+        border-color: rgba(0,0,0,0.12) !important;
+      }
+    </style>
+  </head>
+  <body>
+
+    <header id="header">
+      <a href="home.html" class="logo-text">Ms.ThoXie</a>
+      <nav class="navbar">
+        <ul>
+          <li><a href="home.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="shop.html">Shop</a></li>
+          <li><a href="creator.html">Creator Tools</a></li>
+          <li><a href="contact.html" class="active">Contact</a></li>
+          <li><a href="login.html">Login</a></li>
+        </ul>
+      </nav>
+      <div class="header-right">
+        <a class="cart-btn" href="cart.html" id="cartBtn">
+          🛒 Cart <span class="cart-count" id="cartCount">0</span>
+        </a>
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="mobile-nav" id="mobileNav">
+      <ul>
+        <li><a href="home.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="shop.html">Shop</a></li>
+        <li><a href="creator.html">Creator Tools</a></li>
+        <li><a href="contact.html" class="active">Contact</a></li>
+        <li><a href="cart.html">Cart</a></li>
+        <li><a href="login.html">Login</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <section id="page-hero">
+        <div class="page-hero-inner">
+          <p class="section-tag">✦ Get in Touch</p>
+          <h1 class="section-title">We'd Love to Hear from You</h1>
+          <p class="section-sub">Questions, collaborations, readings, or just a cosmic hello — our DMs (and inbox) are always open.</p>
+        </div>
+      </section>
+
+      <section id="contact">
+        <div class="contact-inner">
+          <div class="contact-info">
+            <h3>Contact Information</h3>
+            <p>Reach us through any of the channels below. We typically respond within 24 hours.</p>
+            <div class="info-cards">
+              <div class="info-card"><div class="info-icon">✉️</div><div class="info-card-text"><h6>Email</h6><p>hello@ms-thoxie.co.za</p></div></div>
+              <div class="info-card"><div class="info-icon">🇿🇦</div><div class="info-card-text"><h6>Location</h6><p>South Africa — Nationwide Delivery</p></div></div>
+              <div class="info-card"><div class="info-icon">🕐</div><div class="info-card-text"><h6>Response Time</h6><p>Mon – Fri, within 24 hours</p></div></div>
+              <div class="info-card"><div class="info-icon">🌐</div><div class="info-card-text"><h6>Domain</h6><p>Ms_ThoXie.co.za</p></div></div>
+            </div>
+
+            <!-- Contact photo — set CONTACT_PHOTO in imageConfig.js -->
+            <div class="contact-photo-box" id="contactPhoto"></div>
+
+            <div class="social-row">
+              <a href="https://www.tiktok.com" target="_blank" rel="noopener" class="social-btn" title="TikTok">📲</a>
+              <a href="https://www.instagram.com" target="_blank" rel="noopener" class="social-btn" title="Instagram">📸</a>
+              <a href="https://www.facebook.com" target="_blank" rel="noopener" class="social-btn" title="Facebook">👥</a>
+              <a href="https://wa.me/" target="_blank" rel="noopener" class="social-btn" title="WhatsApp">💬</a>
+            </div>
+          </div>
+
+          <div class="contact-form-wrap">
+            <h3>Send Us a Message</h3>
+            <form id="contactForm" novalidate>
+              <div class="form-row">
+                <div class="form-group"><label for="fname">First Name</label><input type="text" id="fname" name="fname" placeholder="Your first name" required /></div>
+                <div class="form-group"><label for="lname">Last Name</label><input type="text" id="lname" name="lname" placeholder="Your last name" required /></div>
+              </div>
+              <div class="form-group"><label for="email">Email Address</label><input type="email" id="email" name="email" placeholder="you@example.com" required /></div>
+              <div class="form-group">
+                <label for="subject">Subject</label>
+                <select id="subject" name="subject">
+                  <option value="">Select a topic…</option>
+                  <option value="order">Order Enquiry</option>
+                  <option value="tarot">Tarot Reading Booking</option>
+                  <option value="wholesale">Wholesale / Collaboration</option>
+                  <option value="creator">Creator Tools</option>
+                  <option value="other">General Enquiry</option>
+                </select>
+              </div>
+              <div class="form-group"><label for="message">Message</label><textarea id="message" name="message" placeholder="Tell us how we can help…" required></textarea></div>
+              <button type="submit" class="btn-submit">Send Message ✦</button>
+            </form>
+            <div class="form-success" id="formSuccess">
+              <div class="checkmark">✓</div>
+              <h4>Message Sent!</h4>
+              <p>Thank you for reaching out. We'll get back to you within 24 hours. ✦</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2026 Ms_ThoXie. All rights reserved. | +27 73 319 7792 | moremimantema@gmail.com</p>
+      <div class="footer-links">
+        <a href="login.html#privacy">Privacy Policy</a>
+        <a href="login.html#terms">Terms of Service</a>
+        <a href="contact.html">Contact Us</a>
+      </div>
+    </footer>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+<script src="supabaseClient.js"></script>
+<script src="accountMenu.js"></script>
+<script src="cartAuth.js"></script>
+<script src="cartManager.js"></script>
+
+
+
+    <script>
+      const hamburger = document.getElementById('hamburger');
+      const mobileNav = document.getElementById('mobileNav');
+      hamburger.addEventListener('click', () => mobileNav.classList.toggle('open'));
+      mobileNav.querySelectorAll('a').forEach(l => l.addEventListener('click', () => mobileNav.classList.remove('open')));
+
+      // Contact photo
+      const IMG = window.THOXIE_IMAGES;
+      const box = document.getElementById('contactPhoto');
+      const img = document.createElement('img');
+      img.src = IMG.CONTACT_PHOTO;
+      img.alt = 'Ms ThoXie';
+      img.onerror = function() {
+        const span = document.createElement('span');
+        span.className = 'fi'; span.textContent = '📸';
+        box.replaceChild(span, this);
+      };
+      box.appendChild(img);
+
+      // Form
+      const form = document.getElementById('contactForm');
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const required = form.querySelectorAll('[required]');
+        let valid = true;
+        required.forEach(field => {
+          field.style.borderColor = '';
+          if (!field.value.trim()) { field.style.borderColor = 'rgba(255,80,80,0.6)'; valid = false; }
+        });
+        const emailField = form.querySelector('#email');
+        if (emailField.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailField.value)) { emailField.style.borderColor = 'rgba(255,80,80,0.6)'; valid = false; }
+        if (!valid) return;
+        form.style.display = 'none';
+        document.getElementById('formSuccess').style.display = 'block';
+      });
+      form.querySelectorAll('input, textarea, select').forEach(field => {
+        field.addEventListener('input', () => { field.style.borderColor = ''; });
+      });
+    </script>
+    <script type="module">
+      import { refreshCartCount } from './cartManager.js';
+      import { supabase } from './supabaseClient.js';
+      import './accountMenu.js';
+    </script>
+  
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About — Ms_ThoXie Lifestyle Brand</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <script src="Imageconfig.js"></script>
+    <style>
+      :root {
+        --black: #0a0a0a; --dark: #111111; --card-bg: #161616;
+        --green: #4caf1a; --green-hover: #5fd420; --gold: #c9a84c;
+        --white: #f5f5f5; --muted: #aaaaaa; --border: rgba(255,255,255,0.08);
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { font-family: 'Outfit', sans-serif; background-color: var(--black); color: var(--white); overflow-x: hidden; }
+
+      #header { position: sticky; top: 0; z-index: 200; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; background: rgba(10,10,10,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); height: 72px; }
+      .logo-text { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; letter-spacing: 0.04em; color: var(--white); text-decoration: none; }
+      .navbar ul { display: flex; list-style: none; gap: 8px; }
+      .navbar a { display: block; padding: 8px 16px; text-decoration: none; color: var(--muted); font-size: 0.9rem; font-weight: 500; letter-spacing: 0.03em; border-radius: 6px; transition: color 0.2s, background 0.2s; }
+      .navbar a:hover, .navbar a.active { color: var(--white); background: rgba(255,255,255,0.07); }
+      .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; background: none; border: none; }
+      .hamburger span { display: block; width: 24px; height: 2px; background: var(--white); border-radius: 2px; transition: all 0.3s; }
+      .mobile-nav { display: none; position: fixed; top: 72px; left: 0; right: 0; background: rgba(10,10,10,0.98); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 16px 20px; z-index: 199; }
+      .mobile-nav.open { display: block; }
+      .mobile-nav ul { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+      .mobile-nav a { display: block; padding: 12px 16px; text-decoration: none; color: var(--muted); font-size: 0.95rem; font-weight: 500; border-radius: 8px; transition: color 0.2s, background 0.2s; }
+      .mobile-nav a:hover, .mobile-nav a.active { color: var(--white); background: rgba(255,255,255,0.07); }
+      .header-right { display: flex; align-items: center; gap: 16px; }
+      .cart-btn { position: relative; background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; color: var(--white); font-size: 0.9rem; cursor: pointer; font-family: 'Outfit', sans-serif; transition: background 0.2s; display: flex; align-items: center; gap: 6px; text-decoration: none; }
+      .cart-btn:hover { background: rgba(255,255,255,0.1); }
+      .cart-count { background: var(--green); color: #fff; font-size: 0.72rem; font-weight: 700; border-radius: 100px; padding: 1px 7px; min-width: 20px; text-align: center; }
+
+      #page-hero { position: relative; padding: 100px 40px 80px; text-align: center; overflow: hidden; background: var(--dark); }
+      #page-hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 80% at 50% 0%, rgba(76,175,26,0.08) 0%, transparent 70%), radial-gradient(ellipse 40% 60% at 80% 80%, rgba(201,168,76,0.05) 0%, transparent 60%); pointer-events: none; }
+      .page-hero-inner { position: relative; z-index: 2; max-width: 680px; margin: 0 auto; }
+      .section-tag { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); margin-bottom: 12px; }
+      .section-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 700; color: var(--white); margin-bottom: 16px; }
+      .section-sub { color: var(--muted); font-size: 0.95rem; max-width: 520px; margin: 0 auto; line-height: 1.7; }
+
+      #brand-story { padding: 90px 40px; background: var(--black); }
+      .story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; max-width: 1100px; margin: 0 auto; }
+      .story-text h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 900; color: var(--white); margin-bottom: 20px; }
+      .story-text p { color: var(--muted); font-size: 0.95rem; line-height: 1.8; margin-bottom: 20px; }
+      .story-text p:last-child { margin-bottom: 0; }
+
+      .story-img-box {
+        width: 100%;
+        min-height: 480px;
+        border-radius: 20px;
+        overflow: hidden;
+        background: #1a1a1a;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+      }
+      .story-img-box img { width: 100%; height: 480px; object-fit: cover; object-position: center top; display: block; border-radius: 20px; }
+      .story-img-box .fi { font-size: 4rem; opacity: 0.3; }
+
+      #values { padding: 90px 40px; background: var(--dark); text-align: center; }
+      .values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 1000px; margin: 56px auto 0; }
+      .value-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 36px 28px; text-align: center; transition: transform 0.3s, border-color 0.3s; }
+      .value-card:hover { transform: translateY(-6px); border-color: rgba(76,175,26,0.3); }
+      .value-icon { font-size: 2.8rem; margin-bottom: 16px; display: block; }
+      .value-card h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--white); margin-bottom: 12px; }
+      .value-card p { color: var(--muted); font-size: 0.88rem; line-height: 1.7; }
+
+      #pillars { padding: 90px 40px; background: var(--black); }
+      .pillars-inner { max-width: 1100px; margin: 0 auto; text-align: center; }
+      .pillars-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 56px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
+      .pillar { background: var(--card-bg); padding: 48px 32px; position: relative; overflow: hidden; transition: background 0.3s; }
+      .pillar:hover { background: #1c1c1c; }
+      .pillar::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--green), var(--gold)); opacity: 0; transition: opacity 0.3s; }
+      .pillar:hover::before { opacity: 1; }
+      .pillar-num { font-family: 'Playfair Display', serif; font-size: 3rem; font-weight: 900; color: rgba(76,175,26,0.12); margin-bottom: 8px; display: block; line-height: 1; }
+      .pillar h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: var(--white); margin-bottom: 12px; }
+      .pillar p { color: var(--muted); font-size: 0.88rem; line-height: 1.7; }
+
+      #team { padding: 90px 40px; background: var(--dark); text-align: center; }
+      .team-card { max-width: 360px; margin: 56px auto 0; background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; padding: 40px 32px; text-align: center; }
+
+      .founder-avatar {
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        margin: 0 auto 20px;
+        overflow: hidden;
+        background: #222;
+        border: 3px solid rgba(201,168,76,0.4);
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+      }
+      .founder-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center top; border-radius: 50%; display: block; }
+      .founder-avatar .fi { font-size: 2.2rem; opacity: 0.5; }
+
+      .team-card h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--white); margin-bottom: 6px; }
+      .team-card .role { color: var(--green); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 16px; }
+      .team-card p { color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
+
+      #cta { background: linear-gradient(135deg, #0d1a09 0%, #0a0a0a 50%, #111a09 100%); padding: 80px 40px; text-align: center; border-top: 1px solid rgba(76,175,26,0.15); }
+      #cta h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3vw, 2.4rem); color: var(--white); margin-bottom: 24px; }
+      .btn-primary { display: inline-block; background: var(--green); color: #fff; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.95rem; padding: 14px 44px; border-radius: 100px; border: none; cursor: pointer; text-decoration: none; transition: background 0.2s, transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 24px rgba(76,175,26,0.35); letter-spacing: 0.02em; }
+      .btn-primary:hover { background: var(--green-hover); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(76,175,26,0.5); }
+
+      footer { background: var(--black); border-top: 1px solid var(--border); padding: 32px 40px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+      footer p { color: var(--muted); font-size: 0.85rem; }
+      .footer-links { display: flex; gap: 24px; }
+      .footer-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+      .footer-links a:hover { color: var(--white); }
+
+      @media (max-width: 900px) {
+        #header { padding: 0 20px; }
+        .navbar { display: none; }
+        .hamburger { display: flex; }
+        #page-hero { padding: 72px 20px 60px; }
+        #brand-story { padding: 60px 20px; }
+        .story-grid { grid-template-columns: 1fr; gap: 40px; }
+        .story-img-box { min-height: 260px; }
+        .story-img-box img { height: 260px; }
+        #values { padding: 60px 20px; }
+        .values-grid { grid-template-columns: 1fr; max-width: 400px; }
+        #pillars { padding: 60px 20px; }
+        .pillars-grid { grid-template-columns: 1fr; gap: 2px; }
+        #team { padding: 60px 20px; }
+        #cta { padding: 60px 20px; }
+        footer { flex-direction: column; text-align: center; padding: 24px 20px; }
+        .footer-links { flex-wrap: wrap; justify-content: center; }
+      }
+    </style>
+
+    <style id="theme-vars">
+      /* Light mode overrides — toggled by accountMenu.js */
+      [data-theme="light"] {
+        color-scheme: light;
+      }
+      [data-theme="light"] body {
+        background-color: #f8f8f6 !important;
+        color: #1a1a1a !important;
+      }
+      [data-theme="light"] #header {
+        background: rgba(248,248,246,0.97) !important;
+        border-bottom-color: rgba(0,0,0,0.1) !important;
+      }
+      [data-theme="light"] .mobile-nav {
+        background: rgba(248,248,246,0.98) !important;
+        border-bottom-color: rgba(0,0,0,0.1) !important;
+      }
+      [data-theme="light"] .panel,
+      [data-theme="light"] .auth-card,
+      [data-theme="light"] .product-card,
+      [data-theme="light"] .admin-table-wrap,
+      [data-theme="light"] .stat-card {
+        background: #ffffff !important;
+        border-color: rgba(0,0,0,0.09) !important;
+      }
+      [data-theme="light"] footer {
+        background: #f0f0ee !important;
+        border-top-color: rgba(0,0,0,0.09) !important;
+      }
+      [data-theme="light"] .acct-modal,
+      [data-theme="light"] .account-dropdown {
+        background: #ffffff !important;
+        border-color: rgba(0,0,0,0.12) !important;
+      }
+    </style>
+  </head>
+  <body>
+
+    <header id="header">
+      <a href="home.html" class="logo-text">Ms.ThoXie</a>
+      <nav class="navbar">
+        <ul>
+          <li><a href="home.html">Home</a></li>
+          <li><a href="about.html" class="active">About</a></li>
+          <li><a href="shop.html">Shop</a></li>
+          <li><a href="creator.html">Creator Tools</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="login.html">Login</a></li>
+        </ul>
+      </nav>
+      <div class="header-right">
+        <a class="cart-btn" href="cart.html" id="cartBtn">
+          🛒 Cart <span class="cart-count" id="cartCount">0</span>
+        </a>
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="mobile-nav" id="mobileNav">
+      <ul>
+        <li><a href="home.html">Home</a></li>
+        <li><a href="about.html" class="active">About</a></li>
+        <li><a href="shop.html">Shop</a></li>
+        <li><a href="creator.html">Creator Tools</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="login.html">Login</a></li>
+      </ul>
+    </nav>
+
+    <main>
+
+      <section id="page-hero">
+        <div class="page-hero-inner">
+          <p class="section-tag">✦ Our Story</p>
+          <h1 class="section-title">Born from the Stars,<br>Built in South Africa</h1>
+          <p class="section-sub">Ms_ThoXie is more than a brand — it's a movement where spirituality, fashion, and creativity align to empower your truest self.</p>
+        </div>
+      </section>
+
+      <section id="brand-story">
+        <div class="story-grid">
+          <div class="story-text">
+            <h2>Who We Are <span style="color:var(--gold)">✦</span></h2>
+            <p>Ms_ThoXie is a South African lifestyle brand born at the intersection of tarot spirituality and modern self-expression. We believe the cosmos has something to say about who you are — and your wardrobe, accessories, and space should reflect that energy.</p>
+            <p>From ethically sourced crystal jewellery and zodiac accessories to signature fragrances and branded clothing, every product we create is infused with intention. We also serve the growing creator community with professional lighting tools — ring lights, camera lights, and portable pocket lights — so you can shine both on and off camera.</p>
+            <p>Through TikTok tutorials, personalised tarot readings, and limited-edition drops, we build a community where mystic insight meets modern style and creative ambition. <span style="font-size:1.2rem">🇿🇦</span></p>
+          </div>
+
+          <div class="story-img-box" id="aboutStoryImg"></div>
+        </div>
+      </section>
+
+      <section id="values">
+        <p class="section-tag">✦ What We Stand For</p>
+        <h2 class="section-title">Our Core Values</h2>
+        <p class="section-sub">Everything we do is guided by three principles that keep us grounded and aligned.</p>
+        <div class="values-grid">
+          <div class="value-card"><span class="value-icon">🔮</span><h3>Authenticity</h3><p>We create from a place of genuine spiritual grounding. Every product is intentional, every reading is personal, every drop is meaningful.</p></div>
+          <div class="value-card"><span class="value-icon">✨</span><h3>Empowerment</h3><p>We want every person who wears our pieces or uses our tools to feel confident, seen, and aligned with their highest self.</p></div>
+          <div class="value-card"><span class="value-icon">🌍</span><h3>Community</h3><p>Built in South Africa for the world. We foster a creative, soulful community that celebrates diversity, creativity, and cosmic connection.</p></div>
+        </div>
+      </section>
+
+      <section id="pillars">
+        <div class="pillars-inner">
+          <p class="section-tag">✦ What We Do</p>
+          <h2 class="section-title">The Three Pillars of Ms_ThoXie</h2>
+          <p class="section-sub">Three worlds — spirituality, fashion, creation — woven into one brand.</p>
+          <div class="pillars-grid">
+            <div class="pillar"><span class="pillar-num">01</span><h3>Spirituality &amp; Mysticism</h3><p>Tarot readings, zodiac accessories, and crystal jewellery that connect you to the cosmos and your inner wisdom.</p></div>
+            <div class="pillar"><span class="pillar-num">02</span><h3>Fashion &amp; Fragrance</h3><p>Ms_ThoXie branded clothing and signature perfumes crafted for those who express their identity boldly and beautifully.</p></div>
+            <div class="pillar"><span class="pillar-num">03</span><h3>Creator Tools</h3><p>Ring lights, camera lights, and portable pocket lights engineered so content creators can produce studio-quality content anywhere.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="team">
+        <p class="section-tag">✦ Behind the Brand</p>
+        <h2 class="section-title">Meet the Founder</h2>
+        <div class="team-card">
+          <div class="founder-avatar" id="founderAvatar"></div>
+          <h3>Ms. ThoXie</h3>
+          <p class="role">Founder &amp; Creative Director</p>
+          <p>A South African visionary blending tarot wisdom with contemporary fashion, Ms. ThoXie created this brand to give people tools — spiritual, stylistic, and creative — to live boldly and authentically.</p>
+        </div>
+      </section>
+
+      <section id="cta">
+        <h2>Ready to Align with Your Stars?</h2>
+        <a href="shop.html" class="btn-primary">Shop the Collection</a>
+      </section>
+
+    </main>
+
+    <footer>
+      <p>&copy; 2026 Ms_ThoXie. All rights reserved. | +27 73 319 7792 | moremimantema@gmail.com</p>
+      <div class="footer-links">
+        <a href="login.html#privacy">Privacy Policy</a>
+        <a href="login.html#terms">Terms of Service</a>
+        <a href="contact.html">Contact Us</a>
+      </div>
+    </footer>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+<script src="supabaseClient.js"></script>
+<script src="accountMenu.js"></script>
+<script src="cartAuth.js"></script>
+<script src="cartManager.js"></script>
+
+
+
+    <script>
+      const hamburger = document.getElementById('hamburger');
+      const mobileNav = document.getElementById('mobileNav');
+      hamburger.addEventListener('click', () => mobileNav.classList.toggle('open'));
+      mobileNav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => mobileNav.classList.remove('open')));
+
+      const IMG = window.THOXIE_IMAGES;
+
+      function imgOrFallback(src, alt, fallbackEmoji, extraStyle) {
+        const img = document.createElement('img');
+        img.src = src; img.alt = alt;
+        if (extraStyle) img.style.cssText = extraStyle;
+        img.onerror = function() {
+          const span = document.createElement('span');
+          span.className = 'fi'; span.textContent = fallbackEmoji;
+          this.parentNode.replaceChild(span, this);
+        };
+        return img;
+      }
+
+      // Brand story image — anchored to top so face/subject isn't cropped
+      document.getElementById('aboutStoryImg').appendChild(
+        imgOrFallback(IMG.ABOUT_STORY, 'Ms ThoXie Brand Story', '✦', 'width:100%;height:480px;object-fit:cover;object-position:center top;display:block;border-radius:20px;')
+      );
+
+      // Founder avatar — anchored to top
+      document.getElementById('founderAvatar').appendChild(
+        imgOrFallback(IMG.ABOUT_FOUNDER, 'Ms ThoXie Founder', '📸', 'width:96px;height:96px;object-fit:cover;object-position:center top;border-radius:50%;display:block;')
+      );
+    </script>
+    <script type="module">
+      import { refreshCartCount } from './cartManager.js';
+      import { supabase } from './supabaseClient.js';
+      import './accountMenu.js';
+    </script>
+  
+</body>
+</html>
